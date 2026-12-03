@@ -9,6 +9,24 @@ from database import dummyDatabase
 app = FastAPI()
 
 
+# Stage 7 Extras: Simple Random Task
+@app.get("/tasks/random/")
+def getRandomTask():
+
+    if dummyDatabase is None or len(dummyDatabase) == 0:
+        raise HTTPException(404, detail="DB cannot be reached") 
+
+    
+    listOfPossibleIds: int = []
+    for task in dummyDatabase:
+        listOfPossibleIds.append(task.id)
+
+    randomId = random.choice(listOfPossibleIds)
+    randomTask = next((s for s in dummyDatabase if randomId == s.id) ,None)
+
+    return randomTask
+
+
 # Stage 0
 @app.get("/hello", status_code=200)
 def helloServer():
@@ -91,24 +109,6 @@ def deleteTask(id: int):
 
     # "No Content" — success, nothing to say
 
-
-
-# Stage 7 Extras: Simple Random Task
-@app.get("/tasks/random/")
-def getRandomTask():
-
-    if dummyDatabase is None or len(dummyDatabase) == 0:
-        raise HTTPException(404, detail="DB cannot be reached") 
-
-    
-    listOfPossibleIds: int = []
-    for task in dummyDatabase:
-        listOfPossibleIds.append(task.id)
-
-    randomId = random.choice(listOfPossibleIds)
-    randomTask = next((s for s in dummyDatabase if randomId == s.id) ,None)
-
-    return randomTask
 
 
 
