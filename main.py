@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from scalar_fastapi import get_scalar_api_reference # Stage 5 Equivalent
-
+import random
 
 # Stage 2: In-memomry list of task objects
 from models import Task, TaskCreate, TaskUpdate
@@ -87,7 +87,29 @@ def deleteTask(id: int):
     if task is None:
         raise HTTPException(404, detail="Unknown ID")
 
+    dummyDatabase.remove(task)
+
     # "No Content" — success, nothing to say
+
+
+
+# Stage 7 Extras: Simple Random Task
+@app.get("/tasks/random/")
+def getRandomTask():
+
+    if dummyDatabase is None or len(dummyDatabase) == 0:
+        raise HTTPException(404, detail="DB cannot be reached") 
+
+    
+    listOfPossibleIds: int = []
+    for task in dummyDatabase:
+        listOfPossibleIds.append(task.id)
+
+    randomId = random.choice(listOfPossibleIds)
+    randomTask = next((s for s in dummyDatabase if randomId == s.id) ,None)
+
+    return randomTask
+
 
 
 # For help in testing
