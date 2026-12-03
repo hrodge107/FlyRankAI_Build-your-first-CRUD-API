@@ -1,8 +1,9 @@
 from fastapi import FastAPI, HTTPException
+from scalar_fastapi import get_scalar_api_reference
 
 
 # Stage 2: In-memomry list of task objects
-from models import Task
+from models import Task, TaskCreate
 from database import dummyDatabase
 
 app = FastAPI()
@@ -39,3 +40,26 @@ def getTask(id: int) -> Task:
     return task
 
 
+# Stage 3
+@app.post("/tasks")
+def addTask(payload: TaskCreate): # Note: Need to create a basemodel if want in JSON Body
+
+    if not payload or payload.title.isspace() or payload.title.strip() == "":
+        raise HTTPException(400, detail="Bad Request")
+
+    newId = 1 if len(dummyDatabase) == 0 else (dummyDatabase[-1].id + 1)
+    task = Task(id = newId, title = payload.title, done = False)
+    dummyDatabase.append(task)
+    task = task.model_dump()
+    return {"message":"created", **task}
+
+
+
+
+# For help in testing
+@app.get("/scalar", include_in_schema=0)
+def getScalarDocs():
+    return get_scalar_api_reference(
+        openapi_url=app.openapi_url,
+        title="Scalar API"
+    )
