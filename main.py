@@ -59,7 +59,7 @@ def getTask(id: int) -> Task:
 
 
 # Stage 3
-@app.post("/tasks")
+@app.post("/tasks", status_code=201)
 def addTask(payload: TaskCreate): # Note: Need to create a basemodel if want in JSON Body
 
     if not payload or payload.title.isspace() or payload.title.strip() == "":

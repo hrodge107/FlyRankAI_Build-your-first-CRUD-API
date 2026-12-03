@@ -41,7 +41,7 @@ To run: `fastapi dev main.py`
 | `GET` | `/tasks` | Retrieves all tasks | None | `200 OK` |
 | `GET` | `/tasks/{id}` | Retrieves a specific task by ID | None | `200 OK` |
 | `GET` | `/tasks/random/` | Retrieves a single random task | None | `200 OK` |
-| `POST` | `/tasks` | Creates a new task | `{"title": "string"}` | `200 OK` |
+| `POST` | `/tasks` | Creates a new task | `{"title": "string"}` | `201 OK` |
 | `PUT` | `/tasks/{id}` | Updates an existing task's title and status | `{"title": "string", "done": bool}` | `200 OK` |
 | `DELETE` | `/tasks/{id}` | Deletes a task by ID | None | `204 No Content` |
 | `GET` | `/scalar` | Interactive Scalar API documentation | None | `200 OK` |
