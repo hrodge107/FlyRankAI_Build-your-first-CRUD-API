@@ -3,7 +3,7 @@ from scalar_fastapi import get_scalar_api_reference
 
 
 # Stage 2: In-memomry list of task objects
-from models import Task, TaskCreate
+from models import Task, TaskCreate, TaskUpdate
 from database import dummyDatabase
 
 app = FastAPI()
@@ -48,12 +48,46 @@ def addTask(payload: TaskCreate): # Note: Need to create a basemodel if want in 
         raise HTTPException(400, detail="Bad Request")
 
     newId = 1 if len(dummyDatabase) == 0 else (dummyDatabase[-1].id + 1)
+
     task = Task(id = newId, title = payload.title, done = False)
     dummyDatabase.append(task)
     task = task.model_dump()
+    
     return {"message":"created", **task}
 
 
+# Stage 4
+@app.put("/tasks/{id}")
+def updateTask(id: int, payload: TaskUpdate):
+
+    task = next((t for t in dummyDatabase if t.id == id), None)
+
+    if task is None:
+        raise HTTPException(404, detail="Unknown ID")
+
+    # Payload Title
+    if payload.title is None or payload.title.strip() == "":
+        raise HTTPException(400, detail="Bad Request")
+    else:
+        task.title = payload.title
+
+    # Payload Done
+    if payload.title is None or type(payload.done) != bool:
+        raise HTTPException(400, detail="Bad Request")
+    else:
+        task.done = payload.done
+
+    return task
+
+
+@app.delete("/tasks/{id}", status_code=204)
+def deleteTask(id: int):
+    task = next((s for s in dummyDatabase if id == s.id) ,None)
+
+    if task is None:
+        raise HTTPException(404, detail="Unknown ID")
+
+    # "No Content" — success, nothing to say
 
 
 # For help in testing
