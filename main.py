@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from scalar_fastapi import get_scalar_api_reference
+from scalar_fastapi import get_scalar_api_reference # Stage 5 Equivalent
 
 
 # Stage 2: In-memomry list of task objects
@@ -52,7 +52,7 @@ def addTask(payload: TaskCreate): # Note: Need to create a basemodel if want in 
     task = Task(id = newId, title = payload.title, done = False)
     dummyDatabase.append(task)
     task = task.model_dump()
-    
+
     return {"message":"created", **task}
 
 
@@ -91,6 +91,7 @@ def deleteTask(id: int):
 
 
 # For help in testing
+# Stage 5 Equivalent
 @app.get("/scalar", include_in_schema=0)
 def getScalarDocs():
     return get_scalar_api_reference(
