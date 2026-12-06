@@ -1,5 +1,5 @@
 # Build your first CRUD API
-## Note: (2026/12/6) Done with W3 · A2 — Connecting your CRUD to the database
+- (2026/12/6) Done with W3 · A2 — Connecting your CRUD to the database
 
 ## Step 1: Ensure you have Python installed on your device 
 https://www.python.org/
