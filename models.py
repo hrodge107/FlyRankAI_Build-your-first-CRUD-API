@@ -1,17 +1,12 @@
-from pydantic import BaseModel
+from enum import Enum  # noqa: I001
+from sqlmodel import Field, SQLModel
 
 # This file contains the model definitions for a Task
 
-class Task(BaseModel):
-    id: int
+class TaskCreate(SQLModel):
     title: str
     done: bool
 
 
-class TaskCreate(BaseModel):
-    title: str
-
-
-class TaskUpdate(BaseModel):
-    title: str
-    done: bool
+class Task(TaskCreate, table=True):
+    id: int | None = Field(default=None, primary_key=True)

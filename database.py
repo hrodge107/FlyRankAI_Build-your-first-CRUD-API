@@ -1,7 +1,16 @@
-from models import *
+from sqlmodel import SQLModel, create_engine, Session  # noqa: I001
 
-dummyDatabase: list[Task] = [
-    Task(id=1, title="Watch TV", done=False),
-    Task(id=2, title="Cook", done=True),
-    Task(id=3, title="Eat", done=False)
-]
+sqliteFileName = "tasks.db"
+sqliteUrl = f"sqlite:///{sqliteFileName}"
+
+engine = create_engine(sqliteUrl, 
+                       echo=True, 
+                       connect_args={"check_same_thread": False})
+
+def createDbAndTables():
+    SQLModel.metadata.create_all(engine)
+
+
+def getSession():
+    with Session(engine) as session:
+        yield session
