@@ -2,9 +2,10 @@ from contextlib import asynccontextmanager
 from database import *
 from typing import Annotated
 from sqlmodel import Session, select
-from fastapi import FastAPI, Depends, HTTPException, APIRouter
+from fastapi import Depends, HTTPException, APIRouter
 from models import *
 import random
+
 
 router = APIRouter(
     prefix="/tasks",
@@ -59,8 +60,6 @@ def addTask(payload: TaskCreate, session: SessionDep) -> Task: # Note: Need to c
     return {"Message": "Added successfully!", **newTask.model_dump()}
 
     
-
-
 # Stage 4
 @router.put("/{id}")
 def updateTask(id: int, payload: TaskCreate, session: SessionDep):
