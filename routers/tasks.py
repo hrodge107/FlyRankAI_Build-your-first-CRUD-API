@@ -4,6 +4,7 @@ from typing import Annotated
 from sqlmodel import Session, select
 from fastapi import FastAPI, Depends, HTTPException, APIRouter
 from models import *
+import random
 
 router = APIRouter(
     prefix="/tasks",
@@ -14,22 +15,15 @@ SessionDep = Annotated[Session, Depends(getSession)]
 
 
 # Stage 7 Extras: Simple Random Task
-@router.get("/tasks/random/")
-def getRandomTask():
+@router.get("/tasks/random/", status_code=200)
+def getRandomTask(session: SessionDep):
+    query = select(Task)
+    tasks = session.exec(query).all()
 
-    if dummyDatabase is None or len(dummyDatabase) == 0:
-        raise HTTPException(404, detail="DB cannot be reached") 
+    if not tasks:
+        raise HTTPException(status_code=404, detail="No tasks found")
 
-    
-    listOfPossibleIds: int = []
-    for task in dummyDatabase:
-        listOfPossibleIds.append(task.id)
-
-    randomId = random.choice(listOfPossibleIds)
-    randomTask = next((s for s in dummyDatabase if randomId == s.id) ,None)
-
-    return randomTask
-
+    return random.choice(tasks)
 
 
 # Stage 2
