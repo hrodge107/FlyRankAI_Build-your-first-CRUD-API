@@ -34,6 +34,21 @@ To run: `fastapi dev main.py`
 
 ---
 
+## SQLModel
+SQLModel is used to define the `Task` table and query the SQLite database.
+- `models.py` — `class Task(TaskCreate, table=True)` makes the class a table, and each field a column.
+- `database.py` — `create_engine(sqliteUrl)` connects to `tasks.db`, and `getSession()` opens a `Session(engine)` for each request.
+- `main.py` — `createDbAndTables()` creates the tables at startup, then `seedDatabase()` inserts 3 tasks when the database is empty.
+- `routers/tasks.py` — `select(Task)` reads tasks, and `session.add()` / `session.commit()` save them.
+
+## SQLModel Query Example
+SQLModel was used to simplify database operations in the app, as mentioned in the recording. From `routers/tasks.py` — `getAllTasks()`:
+
+| SQLModel | Equivalent SQL |
+| :--- | :--- |
+| `session.exec(select(Task)).all()` | `SELECT task.title, task.done, task.id FROM task;` |
+
+
 ## Table Endpoints
 
 | Method | Endpoint | Description | Request Body | Success Status |
@@ -64,4 +79,7 @@ content-type: application/json
 ## Swagger Docs UI
 ![alt text](image.png)
 
+
+## DB Screenshot
+![alt text](image-1.png)
 
