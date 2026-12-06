@@ -84,15 +84,17 @@ def updateTask(id: int, payload: TaskCreate, session: SessionDep):
 
     return originalTask
 
-# @router.delete("/tasks/{id}", status_code=204)
-# def deleteTask(id: int):
-#     task = next((s for s in dummyDatabase if id == s.id) ,None)
 
-#     if task is None:
-#         raise HTTPException(404, detail="Unknown ID")
+@router.delete("/tasks/{id}", status_code=204)
+def deleteTask(id: int, session: SessionDep):
+    originalTask = session.get(Task, id)
 
-#     dummyDatabase.remove(task)
+    if not originalTask:
+        raise HTTPException(404, detail="Unknown ID")
 
-#     # "No Content" — success, nothing to say
+    session.delete(originalTask)
+    session.commit()
+
+    # "No Content" — success, nothing to say
 
 
