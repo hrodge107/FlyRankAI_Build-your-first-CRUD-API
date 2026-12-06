@@ -12,6 +12,7 @@ from routers import tasks
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     createDbAndTables()
+    seedDatabase()
     yield
 
 app = FastAPI(lifespan=lifespan)
