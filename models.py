@@ -5,7 +5,7 @@ from sqlmodel import Field, SQLModel
 
 class TaskCreate(SQLModel):
     title: str
-    done: bool
+    done: bool | None = False
 
 
 class Task(TaskCreate, table=True):

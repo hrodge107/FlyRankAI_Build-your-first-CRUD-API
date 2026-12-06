@@ -33,13 +33,13 @@ def getRandomTask():
 
 
 # Stage 2
-@router.get("/tasks")
+@router.get("/")
 def getAllTasks(session: SessionDep):
     query = select(Task)
     return session.exec(query).all()
 
 
-@router.get("/tasks/{id}")
+@router.get("/{id}")
 def getTask(id: int, session: SessionDep) -> Task:
     query = select(Task)
 
@@ -51,54 +51,48 @@ def getTask(id: int, session: SessionDep) -> Task:
 
 
 # Stage 3
-@router.post("/tasks", status_code=201)
-def addTask(payload: TaskCreate): # Note: Need to create a basemodel if want in JSON Body
+@router.post("/", status_code=201)
+def addTask(payload: TaskCreate, session: SessionDep) -> Task: # Note: Need to create a basemodel if want in JSON Body
 
     if not payload or payload.title.isspace() or payload.title.strip() == "":
         raise HTTPException(400, detail="Bad Request")
 
-    newId = 1 if len(dummyDatabase) == 0 else (dummyDatabase[-1].id + 1)
+    newTask = Task.model_validate(payload)
+    session.add(newTask)
+    session.commit()
+    session.refresh(newTask)
 
-    task = Task(id = newId, title = payload.title, done = False)
-    dummyDatabase.append(task)
-    task = task.model_dump()
+    return {"Message": "Added successfully!", **newTask.model_dump()}
 
-    return {"message":"created", **task}
+    
 
 
 # Stage 4
-@router.put("/tasks/{id}")
-def updateTask(id: int, payload: TaskUpdate):
+@router.put("/{id}")
+def updateTask(id: int, payload: TaskCreate, session: SessionDep):
+    originalTask = session.get(Task, id)
 
-    task = next((t for t in dummyDatabase if t.id == id), None)
+    if not originalTask:
+        return HTTPException(status_code=404, detail="Not Found")
 
-    if task is None:
-        raise HTTPException(404, detail="Unknown ID")
+    newTaskData = payload.model_dump()
+    originalTask.sqlmodel_update(newTaskData)
 
-    # Payload Title
-    if payload.title is None or payload.title.strip() == "":
-        raise HTTPException(400, detail="Bad Request")
-    else:
-        task.title = payload.title
+    session.add(originalTask)
+    session.commit()
+    session.refresh(originalTask)
 
-    # Payload Done
-    if payload.title is None or type(payload.done) != bool:
-        raise HTTPException(400, detail="Bad Request")
-    else:
-        task.done = payload.done
+    return originalTask
 
-    return task
+# @router.delete("/tasks/{id}", status_code=204)
+# def deleteTask(id: int):
+#     task = next((s for s in dummyDatabase if id == s.id) ,None)
 
+#     if task is None:
+#         raise HTTPException(404, detail="Unknown ID")
 
-@router.delete("/tasks/{id}", status_code=204)
-def deleteTask(id: int):
-    task = next((s for s in dummyDatabase if id == s.id) ,None)
+#     dummyDatabase.remove(task)
 
-    if task is None:
-        raise HTTPException(404, detail="Unknown ID")
-
-    dummyDatabase.remove(task)
-
-    # "No Content" — success, nothing to say
+#     # "No Content" — success, nothing to say
 
 

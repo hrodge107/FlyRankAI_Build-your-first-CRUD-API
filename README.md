@@ -20,6 +20,8 @@ pip install fastapi[all]
 
 pip install scalar_fastapi
 
+pip install sqlmodel # Installs SQLModel and SQLAlchemy
+
 ## Step 5: Ensure that the interpreter you used is the `python.exe` at the `\.venv\Scripts`
 If you are in VS Code Windows, you can use `CTRL SHIFT + P` and search `Select Python Interpreter`
 
