@@ -1,93 +1,56 @@
-from contextlib import asynccontextmanager
-from database import *
-from typing import Annotated
-from sqlmodel import Session, select
-from fastapi import Depends, HTTPException, APIRouter
-from models import *
 import random
+from typing import Annotated
+from fastapi import APIRouter, Depends, HTTPException
 
+from models import TaskCreate
+from repository import TaskRepository, get_task_repository
 
 router = APIRouter(
     prefix="/tasks",
     tags=["tasks"]
 )
 
-SessionDep = Annotated[Session, Depends(getSession)]
+RepoDep = Annotated[TaskRepository, Depends(get_task_repository)]
 
 
-# Stage 7 Extras: Simple Random Task
 @router.get("/tasks/random/", status_code=200)
-def getRandomTask(session: SessionDep):
-    query = select(Task)
-    tasks = session.exec(query).all()
-
+def getRandomTask(repo: RepoDep):
+    tasks = repo.list_all()
     if not tasks:
         raise HTTPException(status_code=404, detail="No tasks found")
-
     return random.choice(tasks)
 
 
-# Stage 2
 @router.get("/")
-def getAllTasks(session: SessionDep):
-    query = select(Task)
-    return session.exec(query).all()
+def getAllTasks(repo: RepoDep):
+    return repo.list_all()
 
 
 @router.get("/{id}")
-def getTask(id: int, session: SessionDep) -> Task:
-    query = select(Task)
-
-    if id is not None:
-        query = query.where(Task.id == id)
-        return session.exec(query).all()
-    else:
+def getTask(id: int, repo: RepoDep):
+    task = repo.get_by_id(id)
+    if not task:
         raise HTTPException(status_code=404, detail="Not found")
+    return task
 
 
-# Stage 3
 @router.post("/", status_code=201)
-def addTask(payload: TaskCreate, session: SessionDep) -> Task: # Note: Need to create a basemodel if want in JSON Body
-
+def addTask(payload: TaskCreate, repo: RepoDep):
     if not payload or payload.title.isspace() or payload.title.strip() == "":
         raise HTTPException(400, detail="Bad Request")
+    new_task = repo.create(payload)
+    return {"Message": "Added successfully!", **new_task.model_dump()}
 
-    newTask = Task.model_validate(payload)
-    session.add(newTask)
-    session.commit()
-    session.refresh(newTask)
 
-    return {"Message": "Added successfully!", **newTask.model_dump()}
-
-    
-# Stage 4
 @router.put("/{id}")
-def updateTask(id: int, payload: TaskCreate, session: SessionDep):
-    originalTask = session.get(Task, id)
-
-    if not originalTask:
-        return HTTPException(status_code=404, detail="Not Found")
-
-    newTaskData = payload.model_dump()
-    originalTask.sqlmodel_update(newTaskData)
-
-    session.add(originalTask)
-    session.commit()
-    session.refresh(originalTask)
-
-    return originalTask
+def updateTask(id: int, payload: TaskCreate, repo: RepoDep):
+    updated = repo.update(id, payload)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return updated
 
 
 @router.delete("/tasks/{id}", status_code=204)
-def deleteTask(id: int, session: SessionDep):
-    originalTask = session.get(Task, id)
-
-    if not originalTask:
+def deleteTask(id: int, repo: RepoDep):
+    if not repo.delete(id):
         raise HTTPException(404, detail="Unknown ID")
-
-    session.delete(originalTask)
-    session.commit()
-
-    # "No Content" — success, nothing to say
-
-

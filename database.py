@@ -1,13 +1,18 @@
-from sqlmodel import SQLModel, create_engine, Session, select  # noqa: I001
+import os
+from dotenv import load_dotenv
+from sqlmodel import SQLModel, create_engine, Session, select
 
 from models import Task
 
-sqliteFileName = "tasks.db"
-sqliteUrl = f"sqlite:///{sqliteFileName}"
+load_dotenv()  # Loads variables from .env
 
-engine = create_engine(sqliteUrl, 
-                       echo=True, 
-                       connect_args={"check_same_thread": False})
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///tasks.db")
+
+# SQLite needs check_same_thread=False; Postgres does not allow it
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+
+engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
+
 
 def createDbAndTables():
     SQLModel.metadata.create_all(engine)

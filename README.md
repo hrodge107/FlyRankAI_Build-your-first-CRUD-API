@@ -1,5 +1,6 @@
 # Build your first CRUD API
 - (2026/12/6) Done with W3 · A2 — Connecting your CRUD to the database
+- (2026/12/7) Done with W3 · A3 — PostgreSQL in Docker + Repository Pattern + Docker Compose
 
 ## Step 1: Ensure you have Python installed on your device 
 https://www.python.org/
@@ -82,4 +83,43 @@ content-type: application/json
 
 ## DB Screenshot
 ![alt text](image-1.png)
+
+---
+
+## W3 · A3: PostgreSQL in Docker + Repository Pattern
+
+### Setup & Run (One Command)
+1. Make sure **Docker Desktop** is running.
+2. Copy `.env.example` to `.env` (already gitignored):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+3. Start PostgreSQL (with persistent `pgdata` volume) + FastAPI together:
+   ```powershell
+   docker compose up --build -d
+   ```
+   - `db` runs `postgres:16`, mounts `pgdata:/var/lib/postgresql/data`, and runs `init.sql` on first boot to create the `task` table.
+   - `app` builds from `Dockerfile`, waits until `db` passes its `pg_isready` healthcheck, and serves the API on `http://127.0.0.1:8000`.
+
+### Repository Layer (Swapping Storage)
+- `repository.py` defines `TaskRepository` (interface), `InMemoryTaskRepository`, and `PostgresTaskRepository`.
+- `PostgresTaskRepository` replaced the previous direct storage usage, and `get_task_repository()` in `repository.py` is the single swap point.
+- `routers/tasks.py` depends only on `TaskRepository` (`RepoDep`), so the routes and service behavior stay unchanged when swapping storage.
+
+### Persistence Proof (Across Container Restart)
+1. Create a new task:
+   ```powershell
+   01_CRUD> curl.exe -s -X POST http://127.0.0.1:8000/tasks/ -H "Content-Type: application/json" -d '{\"title\": \"Survived container restart\", \"done\": false}'
+   {"Message":"Added successfully!","id":4,"title":"Survived container restart","done":false}
+   ```
+2. Tear down containers (without `-v` so the `pgdata` volume is preserved) and start again:
+   ```powershell
+   01_CRUD> docker compose down
+   01_CRUD> docker compose up -d
+   ```
+3. Verify the row survived the restart:
+   ```powershell
+   01_CRUD> curl.exe -s http://127.0.0.1:8000/tasks/
+   [{"id":1,"title":"Do one jump","done":false},{"id":2,"title":"Do two walks around the park","done":false},{"id":3,"title":"Say Hi three times","done":false},{"id":4,"title":"Survived container restart","done":false}]
+   ```
 
