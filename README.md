@@ -1,6 +1,7 @@
 # Build your first CRUD API
 - (2026/12/6) Done with W3 · A2 — Connecting your CRUD to the database
 - (2026/12/7) Done with W3 · A3 — PostgreSQL in Docker + Repository Pattern + Docker Compose
+- (2026/12/8) Done with W2 · A4 — Auth · Login & protect
 
 ## Step 1: Ensure you have Python installed on your device 
 https://www.python.org/
@@ -123,3 +124,17 @@ content-type: application/json
    [{"id":1,"title":"Do one jump","done":false},{"id":2,"title":"Do two walks around the park","done":false},{"id":3,"title":"Say Hi three times","done":false},{"id":4,"title":"Survived container restart","done":false}]
    ```
 
+## A4 API reference
+
+| Method | Endpoint | Auth | Success |
+| --- | --- | --- | --- |
+| POST | /auth/signup | none | 201 |
+| POST | /auth/login | none | 200 |
+| POST | /auth/logout | Bearer | 204 |
+| GET | /protected/profile | Bearer | 200 |
+| GET | /public/info | none | 200 |
+
+Setup: copy `.env.example` to `.env`, fill in your Supabase URL + anon key.
+Run: `fastapi dev main.py` → http://127.0.0.1:8000/docs
+
+![Swagger with bearer auth](swagger-auth.png)
