@@ -1,6 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
-
+from auth_deps import get_current_user
 from auth_errors import AuthError
 from supabase_client import supabase
 
@@ -46,3 +46,8 @@ def login(credentials: Credentials):
         "refresh_token": result.session.refresh_token,
         "token_type": "bearer",
     }
+
+
+@router.post("/logout", status_code=204)
+def logout(user=Depends(get_current_user)):
+    supabase.auth.sign_out()
