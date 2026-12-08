@@ -2,11 +2,15 @@ from contextlib import asynccontextmanager
 from database import *
 from typing import Annotated
 from sqlmodel import Session, select
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Request
 from models import *
 from scalar_fastapi import get_scalar_api_reference
 
-from routers import tasks
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
+
+from auth_errors import AuthError
+from routers import auth, tasks   # was: from routers import tasks
 
 
 @asynccontextmanager
@@ -17,7 +21,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(tasks.router)
+app.include_router(auth.router)
 
+
+@app.exception_handler(AuthError)
+async def authErrorHandler(request: Request, exc: AuthError):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.message})
 
 # Stage 0
 @app.get("/hello", status_code=200)
