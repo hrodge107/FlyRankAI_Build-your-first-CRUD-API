@@ -10,7 +10,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from auth_errors import AuthError
-from routers import auth, tasks   # was: from routers import tasks
+from routers import auth, tasks, protected   # was: from routers import tasks
 
 
 @asynccontextmanager
@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(tasks.router)
 app.include_router(auth.router)
+app.include_router(protected.router)
 
 
 @app.exception_handler(AuthError)
